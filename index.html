@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>tempDJwork — Same-Day Work, Same-Day Pay</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green: #16A34A; --green-light: #DCFCE7; --green-dark: #15803D;
+  --orange: #EA580C; --orange-light: #FFF0E6; --orange-dark: #C2410C;
+  --dj: #FACC15; --dj-glow: #FDE68A;
+  --navy: #0F172A; --slate: #475569; --muted: #94A3B8;
+  --light: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0;
+  --radius: 12px; --radius-lg: 18px; --radius-xl: 24px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.14);
+}
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--light); color: var(--navy); line-height: 1.6; font-size: 16px; min-height: 100vh; }
+a { text-decoration: none; color: inherit; }
+input, select, textarea { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+/* ── PAGES ── */
+.page { display: none; animation: fadeIn .3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── NAV ── */
+nav {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 0 5%; display: flex; align-items: center; justify-content: space-between; height: 64px;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { font-weight: 800; font-size: 20px; color: var(--navy); letter-spacing: -0.5px; }
+.logo .dj { color: var(--dj); text-shadow: 0 0 12px rgba(250,204,21,0.6); font-style: normal; }
+.logo em { font-style: normal; color: var(--green); }
+.nav-right { display: flex; gap: 12px; align-items: center; }
+.nav-link { font-size: 14px; font-weight: 600; color: var(--slate); cursor: pointer; padding: 8px 16px; border-radius: 8px; transition: background .2s; }
+.nav-link:hover { background: var(--light); }
+.nav-btn { background: var(--green); color: var(--white); font-size: 14px; font-weight: 700; padding: 9px 20px; border-radius: 8px; border: none; cursor: pointer; transition: background .2s; }
+.nav-btn:hover { background: var(--green-dark); }
+.nav-btn-o { background: var(--orange); }
+.nav-btn-o:hover { background: var(--orange-dark); }
+
+/* ── HERO (HOME) ── */
+.hero { background: var(--navy); padding: 80px 5%; text-align: center; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -120px; left: -120px; width: 500px; height: 500px; background: var(--green); opacity: 0.06; border-radius: 50%; }
+.hero::after { content: ''; position: absolute; bottom: -120px; right: -80px; width: 400px; height: 400px; background: var(--orange); opacity: 0.06; border-radius: 50%; }
+.hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(22,163,74,0.15); border: 1px solid rgba(22,163,74,0.3); color: #4ADE80; padding: 6px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; margin-bottom: 28px; }
+.hero-dot { width: 7px; height: 7px; background: #4ADE80; border-radius: 50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.hero h1 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; color: var(--white); line-height: 1.1; margin-bottom: 20px; }
+.hero h1 em { font-style: normal; color: #4ADE80; }
+.hero p { font-size: 18px; color: #94A3B8; max-width: 560px; margin: 0 auto 40px; line-height: 1.7; }
+.hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.btn-green { background: var(--green); color: var(--white); padding: 14px 32px; border-radius: var(--radius); font-weight: 700; font-size: 16px; border: none; cursor: pointer; transition: background .2s; }
+.btn-green:hover { background: var(--green-dark); }
+.btn-orange { background: var(--orange); color: var(--white); padding: 14px 32px; border-radius: var(--radius); font-weight: 700; font-size: 16px; border: none; cursor: pointer; transition: background .2s; }
+.btn-orange:hover { background: var(--orange-dark); }
+.btn-ghost { background: transparent; color: var(--white); padding: 13px 32px; border-radius: var(--radius); font-weight: 700; font-size: 16px; border: 1.5px solid rgba(255,255,255,0.25); cursor: pointer; }
+
+/* HOW IT WORKS */
+.how-section { padding: 80px 5%; background: var(--white); }
+.section-tag { display: inline-block; background: var(--green-light); color: var(--green-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 5px 14px; border-radius: 100px; margin-bottom: 14px; }
+.section-tag-o { background: var(--orange-light); color: var(--orange-dark); }
+.sh { font-size: clamp(26px, 3vw, 38px); font-weight: 800; margin-bottom: 12px; }
+.ss { font-size: 17px; color: var(--slate); max-width: 520px; line-height: 1.7; margin-bottom: 48px; }
+.how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.how-col h3 { font-size: 18px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+.how-steps { display: flex; flex-direction: column; gap: 18px; }
+.how-step { display: flex; gap: 16px; align-items: flex-start; }
+.hnum { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.hnum-g { background: var(--green-light); color: var(--green); }
+.hnum-o { background: var(--orange-light); color: var(--orange); }
+.how-step h5 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.how-step p { font-size: 14px; color: var(--slate); line-height: 1.6; }
+
+/* TODAY'S JOBS */
+.jobs-section { padding: 80px 5%; }
+.jobs-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+.live-badge { display: inline-flex; align-items: center; gap: 8px; background: #FEF2F2; color: #DC2626; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 100px; }
+.live-dot { width: 7px; height: 7px; background: #DC2626; border-radius: 50%; animation: pulse 1s infinite; }
+.jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.job-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 22px; cursor: pointer; transition: box-shadow .2s, transform .2s; }
+.job-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.job-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.shop-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--light); border: 1.5px solid var(--border); }
+.day-badge { background: #FEF2F2; color: #DC2626; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px; }
+.job-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.job-shop { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.job-meta { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.jm { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--slate); }
+.jm-icon { width: 20px; height: 20px; background: var(--light); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+.job-card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 14px; }
+.job-pay { font-size: 18px; font-weight: 800; color: var(--green); }
+.job-pay span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.apply-btn { background: var(--green); color: var(--white); padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; transition: background .2s; }
+.apply-btn:hover { background: var(--green-dark); }
+.apply-btn-o { background: var(--orange); }
+.apply-btn-o:hover { background: var(--orange-dark); }
+
+/* ── REGISTRATION FLOW ── */
+.reg-page { min-height: calc(100vh - 64px); display: flex; align-items: flex-start; justify-content: center; padding: 40px 5%; }
+.reg-card { background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 600px; overflow: hidden; }
+.reg-header { padding: 32px 36px 24px; border-bottom: 1px solid var(--border); }
+.progress-bar { height: 4px; background: var(--border); border-radius: 100px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 100px; transition: width .4s ease; }
+.pf-green { background: var(--green); }
+.pf-orange { background: var(--orange); }
+.reg-step-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+.reg-title { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.reg-sub { font-size: 14px; color: var(--slate); }
+.reg-body { padding: 28px 36px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; color: var(--navy);
+  outline: none; transition: border-color .2s; background: var(--white);
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,0.1); }
+.form-group input::placeholder, .form-group textarea::placeholder { color: var(--muted); }
+.form-group select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+/* License toggle */
+.toggle-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius); cursor: pointer; margin-bottom: 12px; transition: border-color .2s; }
+.toggle-row:hover { border-color: var(--green); }
+.toggle-row.on { border-color: var(--green); background: var(--green-light); }
+.toggle-box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
+.toggle-row.on .toggle-box { background: var(--green); border-color: var(--green); color: white; font-size: 12px; }
+.toggle-label { font-size: 14px; font-weight: 600; }
+.toggle-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+/* Experience tags */
+.exp-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+.exp-tag { padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 100px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; color: var(--slate); }
+.exp-tag:hover { border-color: var(--green); color: var(--green); }
+.exp-tag.on { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+
+/* Work category cards (page 2) */
+.work-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.work-cat { border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 18px 16px; cursor: pointer; transition: all .2s; display: flex; align-items: flex-start; gap: 14px; }
+.work-cat:hover { border-color: var(--green); background: var(--green-light); }
+.work-cat.on { border-color: var(--green); background: var(--green-light); }
+.work-cat-icon { font-size: 28px; flex-shrink: 0; line-height: 1; }
+.work-cat-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.work-cat-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.work-cat.on .work-cat-desc { color: var(--green-dark); }
+.work-cat.on .work-cat-name { color: var(--green-dark); }
+
+/* Selected check */
+.work-cat-check { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; transition: all .2s; }
+.work-cat.on .work-cat-check { background: var(--green); border-color: var(--green); color: white; }
+
+/* Availability */
+.avail-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.day-btn { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; cursor: pointer; transition: all .2s; }
+.day-btn:hover { border-color: var(--green); }
+.day-btn.on { background: var(--green-light); border-color: var(--green); }
+.day-name { font-size: 11px; font-weight: 700; color: var(--muted); display: block; }
+.day-btn.on .day-name { color: var(--green-dark); }
+
+/* Footer nav */
+.reg-footer { padding: 20px 36px 28px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
+.btn-back { background: transparent; color: var(--slate); font-size: 14px; font-weight: 700; border: 1.5px solid var(--border); padding: 11px 22px; border-radius: var(--radius); cursor: pointer; transition: all .2s; }
+.btn-back:hover { border-color: var(--slate); }
+.btn-next { background: var(--green); color: var(--white); font-size: 15px; font-weight: 700; padding: 12px 28px; border-radius: var(--radius); border: none; cursor: pointer; transition: background .2s; flex: 1; margin-left: 12px; }
+.btn-next:hover { background: var(--green-dark); }
+.btn-next-o { background: var(--orange); }
+.btn-next-o:hover { background: var(--orange-dark); }
+
+/* ── SUCCESS PAGE ── */
+.success-page { min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; padding: 40px 5%; }
+.success-card { background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 500px; padding: 48px 40px; text-align: center; }
+.success-icon { font-size: 64px; margin-bottom: 20px; }
+.success-card h2 { font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+.success-card p { font-size: 16px; color: var(--slate); line-height: 1.7; margin-bottom: 28px; }
+.profile-summary { background: var(--light); border-radius: var(--radius-lg); padding: 20px; text-align: left; margin-bottom: 28px; }
+.ps-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.ps-row:last-child { border-bottom: none; }
+.ps-label { color: var(--muted); }
+.ps-value { font-weight: 700; }
+
+/* ── POST JOB ── */
+.post-page { min-height: calc(100vh - 64px); display: flex; align-items: flex-start; justify-content: center; padding: 40px 5%; }
+.post-card { background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 600px; overflow: hidden; }
+.post-header { padding: 32px 36px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #FFF7ED 0%, var(--white) 100%); }
+.post-header h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.post-header p { font-size: 14px; color: var(--slate); }
+.post-body { padding: 28px 36px; }
+.date-display { background: var(--orange-light); border: 1.5px solid #FED7AA; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.date-display-icon { font-size: 22px; }
+.date-display-text { font-size: 15px; font-weight: 700; color: var(--orange-dark); }
+.date-display-sub { font-size: 12px; color: var(--orange); }
+.form-group input:focus, .form-group select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(234,88,12,0.1); }
+
+/* ── STATS BAR ── */
+.stats-bar { background: var(--green); padding: 24px 5%; display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; }
+.snum { font-size: 28px; font-weight: 800; color: var(--white); display: block; }
+.slbl { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .how-grid, .form-row, .work-cats { grid-template-columns: 1fr; }
+  .avail-grid { grid-template-columns: repeat(4, 1fr); }
+  .reg-body, .reg-footer, .reg-header, .post-body, .post-header { padding-left: 20px; padding-right: 20px; }
+  .success-card { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ NAV ════════════════ -->
+<nav>
+  <span class="logo">temp<em class="dj">DJ</em>work</span>
+  <div class="nav-right">
+    <span class="nav-link" onclick="show('home')">Home</span>
+    <span class="nav-link" onclick="show('jobs')">Today's Jobs</span>
+    <button class="nav-btn" onclick="show('reg1')">Join as Worker</button>
+    <button class="nav-btn nav-btn-o" onclick="show('post')">Post a Job</button>
+  </div>
+</nav>
+
+<!-- ════════════════ HOME ════════════════ -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-tag"><div class="hero-dot"></div> Live — Jobs Posted Today</div>
+    <h1>Work Today.<br><em>Get Paid Today.</em></h1>
+    <p>Shop owners post a one-day vacancy when they're short-staffed. Nearby individuals step in, help out, and earn a day's salary — same day.</p>
+    <div class="hero-btns">
+      <button class="btn-green" onclick="show('reg1')">👷 I Want to Work</button>
+      <button class="btn-orange" onclick="show('post')">🏪 I Need Help Today</button>
+      <button class="btn-ghost" onclick="show('jobs')">View Today's Jobs</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><span class="snum">0</span><span class="slbl">Workers Registered</span></div>
+    <div class="stat-item"><span class="snum">0</span><span class="slbl">Jobs Posted Today</span></div>
+    <div class="stat-item"><span class="snum">25</span><span class="slbl">Districts Covered</span></div>
+    <div class="stat-item"><span class="snum">—</span><span class="slbl">Avg Daily Pay</span></div>
+  </div>
+
+  <div class="how-section">
+    <div class="section-tag">How It Works</div>
+    <p class="sh">Simple for Both Sides</p>
+    <p class="ss">Whether you need a worker for the day or want to earn quick cash — tempDJwork makes it happen in minutes.</p>
+    <div class="how-grid">
+      <div>
+        <h3><span style="font-size:20px">👷</span> For Workers</h3>
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="hnum hnum-g">1</div>
+            <div><h5>Register Your Profile</h5><p>Enter your name, age, NIC, license, experience, and your district. Takes 3 minutes.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-g">2</div>
+            <div><h5>Choose Your Skills</h5><p>Select the types of work you can do — construction, print shop, data entry, typing, and more.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-g">3</div>
+            <div><h5>Browse & Apply</h5><p>See same-day jobs posted near you. Apply with one tap — the shop owner confirms you.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-g">4</div>
+            <div><h5>Work & Get Paid</h5><p>Show up, do the job, collect your day salary. Simple, honest, fair.</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3><span style="font-size:20px">🏪</span> For Shop Owners</h3>
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="hnum hnum-o">1</div>
+            <div><h5>Post a Vacancy</h5><p>Your regular worker called in sick? Expecting a busy day? Post a one-day job in 2 minutes.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-o">2</div>
+            <div><h5>Get Matched Instantly</h5><p>Available workers in your area are notified immediately. No waiting, no agencies.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-o">3</div>
+            <div><h5>Pick the Right Person</h5><p>Review applicant profiles, experience, and ratings. Confirm in one click.</p></div>
+          </div>
+          <div class="how-step">
+            <div class="hnum hnum-o">4</div>
+            <div><h5>Your Shop Stays Open</h5><p>Business runs smoothly. Pay the worker directly at end of day — no platform fees.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAMPLE JOBS PREVIEW -->
+  <div class="jobs-section" style="padding-top:0">
+    <div class="jobs-header">
+      <div>
+        <div class="sh" style="font-size:26px">Today's Open Positions</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:4px">Posted in the last few hours — apply now</div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div> 0 Live</div>
+    </div>
+    <div class="jobs-grid" id="homeJobsGrid"></div>
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn-green" onclick="show('jobs')">View All Today's Jobs →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ JOBS PAGE ════════════════ -->
+<div id="jobs" class="page">
+  <div style="padding:40px 5%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+      <div>
+        <h2 style="font-size:28px;font-weight:800">Today's Job Board</h2>
+        <p style="color:var(--muted);margin-top:4px">One-day vacancies posted across Sri Lanka</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <select id="filterDistrict" style="padding:10px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;outline:none;background:var(--white)" onchange="filterJobs()">
+          <option value="">📍 All Districts</option>
+        </select>
+        <select id="filterCat" style="padding:10px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;outline:none;background:var(--white)" onchange="filterJobs()">
+          <option value="">🔧 All Categories</option>
+          <option>Construction</option><option>Print Shop</option>
+          <option>Data Entry</option><option>Typing Job</option>
+          <option>Cashier</option><option>Delivery</option>
+          <option>Cleaning</option><option>Sales Assistant</option>
+        </select>
+      </div>
+    </div>
+    <div class="jobs-grid" id="allJobsGrid"></div>
+  </div>
+</div>
+
+<!-- ════════════════ REG PAGE 1 — Personal Info ════════════════ -->
+<div id="reg1" class="page">
+  <div class="reg-page">
+    <div class="reg-card">
+      <div class="reg-header">
+        <div class="progress-bar"><div class="progress-fill pf-green" style="width:33%"></div></div>
+        <div class="reg-step-label">Step 1 of 3</div>
+        <div class="reg-title">Your Personal Details</div>
+        <div class="reg-sub">Let employers know who you are — takes about 3 minutes.</div>
+      </div>
+      <div class="reg-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="r_name" placeholder="e.g. Kasun Perera">
+          </div>
+          <div class="form-group">
+            <label>Age *</label>
+            <input type="number" id="r_age" placeholder="e.g. 24" min="18" max="65">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>NIC Number *</label>
+          <input type="text" id="r_nic" placeholder="e.g. 982341567V or 199823415678">
+          <div class="hint">Your NIC is used for identity verification — not shared publicly.</div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="r_phone" placeholder="e.g. 071 234 5678">
+        </div>
+        <div class="form-group">
+          <label>Do you have a Driving Licence?</label>
+          <div class="toggle-row" id="lic_none" onclick="setLic('none')">
+            <div class="toggle-box">✓</div>
+            <div><div class="toggle-label">No Licence</div><div class="toggle-sub">I don't have a driving licence</div></div>
+          </div>
+          <div class="toggle-row" onclick="setLic('motor')">
+            <div class="toggle-box"></div>
+            <div><div class="toggle-label">🏍 Motorbike Licence (A)</div><div class="toggle-sub">Valid for motorbikes and three-wheelers</div></div>
+          </div>
+          <div class="toggle-row" onclick="setLic('car')">
+            <div class="toggle-box"></div>
+            <div><div class="toggle-label">🚗 Car Licence (B)</div><div class="toggle-sub">Valid for cars and light vehicles</div></div>
+          </div>
+          <div class="toggle-row" onclick="setLic('heavy')">
+            <div class="toggle-box"></div>
+            <div><div class="toggle-label">🚛 Heavy Vehicle Licence (C/D)</div><div class="toggle-sub">Valid for lorries, buses, and heavy machinery</div></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>District *</label>
+          <select id="r_district" onchange="populateArea('r_district','r_area')">
+            <option value="">Select your district</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Postal Area / Town *</label>
+          <select id="r_area">
+            <option value="">Select district first</option>
+          </select>
+          <div class="hint">Select your nearest postal area for accurate job matching.</div>
+        </div>
+      </div>
+      <div class="reg-footer">
+        <button class="btn-back" onclick="show('home')">← Back</button>
+        <button class="btn-next" onclick="goReg2()">Continue →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ REG PAGE 2 — Work & Experience ════════════════ -->
+<div id="reg2" class="page">
+  <div class="reg-page">
+    <div class="reg-card">
+      <div class="reg-header">
+        <div class="progress-bar"><div class="progress-fill pf-green" style="width:66%"></div></div>
+        <div class="reg-step-label">Step 2 of 3</div>
+        <div class="reg-title">Your Work Skills</div>
+        <div class="reg-sub">Select all job types you can do. Pick as many as you like.</div>
+      </div>
+      <div class="reg-body">
+        <div class="form-group">
+          <label>What kind of work can you do? *</label>
+          <div class="work-cats">
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Construction">
+              <div class="work-cat-icon">🏗️</div>
+              <div><div class="work-cat-name">Construction Work</div><div class="work-cat-desc">Masonry, painting, carpentry, site labour</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Print Shop">
+              <div class="work-cat-icon">🖨️</div>
+              <div><div class="work-cat-name">Print Shop</div><div class="work-cat-desc">Photocopying, lamination, binding, ID cards</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Data Entry">
+              <div class="work-cat-icon">💻</div>
+              <div><div class="work-cat-name">Data Entry</div><div class="work-cat-desc">Spreadsheets, forms, database input</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Typing Job">
+              <div class="work-cat-icon">⌨️</div>
+              <div><div class="work-cat-name">Typing Job</div><div class="work-cat-desc">Sinhala / English / Tamil typing, documents</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Cashier">
+              <div class="work-cat-icon">🏧</div>
+              <div><div class="work-cat-name">Cashier / Counter</div><div class="work-cat-desc">POS, billing, cash handling, shop counter</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Delivery">
+              <div class="work-cat-icon">🚚</div>
+              <div><div class="work-cat-name">Delivery / Rider</div><div class="work-cat-desc">Parcel delivery, goods transport, logistics</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Cleaning">
+              <div class="work-cat-icon">🧹</div>
+              <div><div class="work-cat-name">Cleaning / Housekeeping</div><div class="work-cat-desc">Office, hotel, home, premises cleaning</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Sales Assistant">
+              <div class="work-cat-icon">🛍️</div>
+              <div><div class="work-cat-name">Sales Assistant</div><div class="work-cat-desc">Retail shop, supermarket, product display</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Security">
+              <div class="work-cat-icon">🛡️</div>
+              <div><div class="work-cat-name">Security Guard</div><div class="work-cat-desc">Event, premises, gate security</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+            <div class="work-cat" onclick="toggleCat(this)" data-cat="Cooking">
+              <div class="work-cat-icon">🍳</div>
+              <div><div class="work-cat-name">Cooking / Kitchen Help</div><div class="work-cat-desc">Hotel, restaurant, canteen, catering</div></div>
+              <div class="work-cat-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:24px">
+          <label>Years of Work Experience</label>
+          <div class="exp-tags">
+            <div class="exp-tag" onclick="setExp(this)">No Experience</div>
+            <div class="exp-tag" onclick="setExp(this)">Less than 1 year</div>
+            <div class="exp-tag" onclick="setExp(this)">1–3 years</div>
+            <div class="exp-tag" onclick="setExp(this)">3–5 years</div>
+            <div class="exp-tag" onclick="setExp(this)">5+ years</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Days Available (select all that apply)</label>
+          <div class="avail-grid">
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Mon</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Tue</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Wed</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Thu</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Fri</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Sat</span></div>
+            <div class="day-btn" onclick="toggleDay(this)"><span class="day-name">Sun</span></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tell employers about yourself (optional)</label>
+          <textarea id="r_bio" rows="3" placeholder="e.g. I am a reliable worker with 2 years of experience in print shops. Available on short notice..."></textarea>
+        </div>
+      </div>
+      <div class="reg-footer">
+        <button class="btn-back" onclick="show('reg1')">← Back</button>
+        <button class="btn-next" onclick="goReg3()">Finish Registration →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ REG SUCCESS ════════════════ -->
+<div id="reg3" class="page">
+  <div class="success-page">
+    <div class="success-card">
+      <div class="success-icon">🎉</div>
+      <h2>You're Registered!</h2>
+      <p>Your profile is now live. Shop owners in your area can see your skills and contact you for same-day work.</p>
+      <div class="profile-summary" id="profileSummary"></div>
+      <button class="btn-green" style="width:100%;padding:14px;font-size:15px;border:none;cursor:pointer;border-radius:12px" onclick="show('jobs')">Browse Today's Jobs →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ POST JOB ════════════════ -->
+<div id="post" class="page">
+  <div class="post-page">
+    <div class="post-card">
+      <div class="post-header">
+        <div class="section-tag section-tag-o">🏪 For Shop Owners</div>
+        <h2>Post a One-Day Job Vacancy</h2>
+        <p>Your regular worker is unavailable? Post now and get applicants within minutes.</p>
+      </div>
+      <div class="post-body">
+        <div class="date-display">
+          <div class="date-display-icon">📅</div>
+          <div>
+            <div class="date-display-text" id="todayDateDisplay"></div>
+            <div class="date-display-sub">This job is for today only — workers apply for the day</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Shop / Business Name *</label>
+            <input type="text" id="p_shop" placeholder="e.g. Perera Print House">
+          </div>
+          <div class="form-group">
+            <label>Owner / Contact Name *</label>
+            <input type="text" id="p_owner" placeholder="e.g. Nimal Perera">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="p_phone" placeholder="071 234 5678">
+          </div>
+          <div class="form-group">
+            <label>District *</label>
+            <select id="p_district" onchange="populateArea('p_district','p_area')">
+              <option value="">Select district</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Postal Area / Town *</label>
+          <select id="p_area">
+            <option value="">Select district first</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Type of Work Needed *</label>
+          <select id="p_cat">
+            <option value="">Select work type</option>
+            <option>Print Shop Assistant</option>
+            <option>Construction Labour</option>
+            <option>Data Entry Operator</option>
+            <option>Typing Job</option>
+            <option>Cashier / Counter</option>
+            <option>Delivery / Rider</option>
+            <option>Cleaning Staff</option>
+            <option>Sales Assistant</option>
+            <option>Security Guard</option>
+            <option>Kitchen Help / Cook</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Working Hours *</label>
+            <input type="text" id="p_hours" placeholder="e.g. 8:00 AM – 5:00 PM">
+          </div>
+          <div class="form-group">
+            <label>Day Salary (Rs) *</label>
+            <input type="number" id="p_pay" placeholder="e.g. 2000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Job Description / Requirements</label>
+          <textarea id="p_desc" rows="3" placeholder="e.g. Need someone to handle the print shop counter and operate the photocopy machine. Experience preferred but not required..."></textarea>
+        </div>
+        <button class="btn-next btn-next-o" style="width:100%;margin:0" onclick="submitJob()">📢 Post Job Vacancy Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ POST SUCCESS ════════════════ -->
+<div id="postSuccess" class="page">
+  <div class="success-page">
+    <div class="success-card">
+      <div class="success-icon">✅</div>
+      <h2>Job Posted!</h2>
+      <p>Your vacancy is now live. Registered workers in <strong id="ps_district"></strong> who match your job type will be notified immediately.</p>
+      <div class="profile-summary">
+        <div class="ps-row"><span class="ps-label">Shop</span><span class="ps-value" id="ps_shop"></span></div>
+        <div class="ps-row"><span class="ps-label">Job Type</span><span class="ps-value" id="ps_cat"></span></div>
+        <div class="ps-row"><span class="ps-label">Hours</span><span class="ps-value" id="ps_hours"></span></div>
+        <div class="ps-row"><span class="ps-label">Day Salary</span><span class="ps-value" id="ps_pay"></span></div>
+        <div class="ps-row"><span class="ps-label">Location</span><span class="ps-value" id="ps_location"></span></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn-back" style="flex:1" onclick="show('post')">Post Another</button>
+        <button class="btn-next btn-next-o" style="flex:2;margin:0" onclick="show('jobs')">View All Jobs →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Page switcher ──
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════
+// ALL SRI LANKA POSTAL AREAS BY DISTRICT
+// ══════════════════════════════════════════════
+const sriLankaAreas = {
+  'Colombo': [
+    'Colombo 01 - Fort','Colombo 02 - Slave Island','Colombo 03 - Kollupitiya',
+    'Colombo 04 - Bambalapitiya','Colombo 05 - Havelock Town','Colombo 06 - Wellawatte',
+    'Colombo 07 - Cinnamon Gardens','Colombo 08 - Borella','Colombo 09 - Dematagoda',
+    'Colombo 10 - Maradana','Colombo 11 - Pettah','Colombo 12 - Hulftsdorp',
+    'Colombo 13 - Kotahena','Colombo 14 - Grandpass','Colombo 15 - Mutwal',
+    'Angoda','Athurugiriya','Avissawella','Battaramulla','Boralesgamuwa',
+    'Dehiwala','Hanwella','Homagama','Kaduwela','Kesbewa','Kolonnawa',
+    'Kottawa','Kotikawatta','Maharagama','Malabe','Moratuwa','Mount Lavinia',
+    'Mulleriyawa','Nawala','Nugegoda','Pannipitiya','Piliyandala','Rajagiriya',
+    'Ratmalana','Talawatugoda','Wellampitiya','Padukka','Sri Jayawardenepura Kotte'
+  ],
+  'Gampaha': [
+    'Gampaha','Negombo','Wattala','Kelaniya','Ja-Ela','Ragama','Veyangoda',
+    'Mirigama','Divulapitiya','Minuwangoda','Katunayake','Seeduwa','Hendala',
+    'Ekala','Peliyagoda','Welisara','Nittambuwa','Yakkala','Ganemulla',
+    'Biyagama','Dompe','Attanagalla','Meerigama','Kirindiwela','Gampola (Gampaha)',
+    'Mahara','Kandana','Mudungoda','Weliweriya','Dekatana','Alawwa','Horampella'
+  ],
+  'Kalutara': [
+    'Kalutara','Horana','Panadura','Beruwala','Aluthgama','Bandaragama',
+    'Matugama','Wadduwa','Ingiriya','Bulathsinhala','Dodangoda',
+    'Millaniya','Agalawatta','Palindanuwara','Madurawela','Walallavita',
+    'Paiyagala','Katukurunda','Payagala','Bombuwala','Neboda','Nagoda','Dharga Town'
+  ],
+  'Kandy': [
+    'Kandy','Peradeniya','Katugastota','Gampola','Nawalapitiya','Pilimathalawa',
+    'Digana','Kundasale','Akurana','Wattegama','Teldeniya','Udunuwara',
+    'Harispattuwa','Poojapitiya','Yatinuwara','Thalathuoya','Medamahanuwara',
+    'Gangawatakorale','Ududumbara','Pathahewaheta','Doluwa','Pasbage Korale',
+    'Minipe','Medadumbara','Kandy City'
+  ],
+  'Matale': [
+    'Matale','Dambulla','Sigiriya','Galewela','Ukuwela','Rattota','Laggala',
+    'Palapathwela','Ambanganga Korale','Yatawatta','Pallepola','Naula',
+    'Wilgamuwa','Kaikawala','Wahacotte'
+  ],
+  'Nuwara Eliya': [
+    'Nuwara Eliya','Hatton','Talawakele','Kotagala','Maskeliya','Ginigathena',
+    'Ragala','Ambewela','Nanu Oya','Walapane','Lindula','Bogawantalawa',
+    'Haputale (Nuwara Eliya)','Norwood','Dickoya','Dayagama','Pundaluoya'
+  ],
+  'Galle': [
+    'Galle','Hikkaduwa','Ambalangoda','Elpitiya','Balapitiya','Karandeniya',
+    'Baddegama','Neluwa','Akmeemana','Nagoda (Galle)','Imaduwa','Thawalama',
+    'Yakkalamulla','Welikitara','Gonapinuwala','Wanduramba','Habaraduwa',
+    'Unawatuna','Koggala','Ahangama','Ginthota','Pitigala'
+  ],
+  'Matara': [
+    'Matara','Weligama','Dikwella','Akuressa','Kamburupitiya','Devinuwara',
+    'Hakmana','Athuraliya','Malimbada','Pasgoda','Pitabeddara','Welipitiya',
+    'Kotapola','Mulatiyana','Kottegoda','Mirissa','Gandara','Kirinda'
+  ],
+  'Hambantota': [
+    'Hambantota','Tangalle','Tissamaharama','Beliatta','Weeraketiya','Sooriyawewa',
+    'Middeniya','Katuwana','Okewela','Ambalantota','Walasmulla','Lunugamvehera',
+    'Suriyawewa','Bundala','Angunakolapelessa'
+  ],
+  'Jaffna': [
+    'Jaffna','Nallur','Chavakachcheri','Point Pedro','Karainagar','Kayts',
+    'Tellippalai','Kankesanthurai','Manipay','Uduvil','Vaddukoddai','Chankanai',
+    'Kopay','Sandilipay','Chunnakam','Kondavil','Navatkuli','Jaffna City'
+  ],
+  'Kilinochchi': [
+    'Kilinochchi','Pallai','Paranthan','Pooneryn','Karachchi','Kandavalai'
+  ],
+  'Mannar': [
+    'Mannar','Nanattan','Madhu','Musali','Manthai West','Mannar Island'
+  ],
+  'Mullaitivu': [
+    'Mullaitivu','Puthukudiyiruppu','Oddusuddan','Welioya','Maritimepattu','Thunukkai'
+  ],
+  'Vavuniya': [
+    'Vavuniya','Vavuniya North','Vavuniya South','Vengalacheddikulam','Cheddikulam'
+  ],
+  'Batticaloa': [
+    'Batticaloa','Kattankudy','Eravur','Valaichchenai','Chenkaladi','Valaichenai',
+    'Manmunai North','Manmunai South','Kalkudah','Paddippalai','Koralaipattu'
+  ],
+  'Ampara': [
+    'Ampara','Kalmunai','Sainthamaruthu','Sammanthurai','Akkaraipattu','Pottuvil',
+    'Ninthavur','Mahaoya','Uhana','Padiyathalawa','Lahugala','Addalaichenai',
+    'Alayadivembu','Karaitivu'
+  ],
+  'Trincomalee': [
+    'Trincomalee','Kinniya','Mutur','Kantale','Serunuwara','Gomarankadawala',
+    'Kuchchaveli','Morawewa','Thampalakamam','Padavi Sri Pura','Muttur'
+  ],
+  'Kurunegala': [
+    'Kurunegala','Kuliyapitiya','Wariyapola','Maho','Galgamuwa','Nikaweratiya',
+    'Pannala','Narammala','Ibbagamuwa','Hettipola','Alawwa (Kurunegala)',
+    'Polgahawela','Bingiriya','Bokulagaswewa','Ganewatta','Mallawapitiya',
+    'Rideegama','Maspotha','Dodangaslanda','Giribawa','Mahawa','Kotawehera',
+    'Mawathagama','Udubaddawa','Dambadeniya'
+  ],
+  'Puttalam': [
+    'Puttalam','Chilaw','Wennappuwa','Marawila','Nattandiya','Dankotuwa',
+    'Anamaduwa','Mundel','Madampe','Mahawewa','Kalpitiya','Pallama','Nawagattegama'
+  ],
+  'Anuradhapura': [
+    'Anuradhapura','Kekirawa','Medawachchiya','Mihintale','Eppawala','Kahatagasdigiliya',
+    'Ipalogama','Nuwaragam Palatha','Thalawa','Thambuttegama','Galnewa','Horowpathana',
+    'Kebithigollewa','Madatugama','Rajanganaya','Rambewa','Padavi Maithripura',
+    'Galenbindunuwewa','Ukgal','Nochchiyagama'
+  ],
+  'Polonnaruwa': [
+    'Polonnaruwa','Kaduruwela','Medirigiriya','Hingurakgoda','Lankapura',
+    'Dimbulagala','Welikanda','Elahera','Thamankaduwa','Manampitiya','Giritale'
+  ],
+  'Badulla': [
+    'Badulla','Bandarawela','Haputale','Welimada','Mahiyanganaya','Passara',
+    'Ella','Haldummulla','Lunugala','Kandaketiya','Meegahakivula','Hali-Ela',
+    'Diyathalawa','Uva Paranagama','Ridimaliyadda','Rideemaliyadde','Soranathota',
+    'Dambana','Aludeniya'
+  ],
+  'Monaragala': [
+    'Monaragala','Wellawaya','Bibile','Medagama','Badalkumbura','Thanamalvila',
+    'Buttala','Sewanagala','Kataragama','Madulla','Siyambalanduwa','Okkampitiya'
+  ],
+  'Ratnapura': [
+    'Ratnapura','Embilipitiya','Balangoda','Eheliyagoda','Pelmadulla','Kahawatta',
+    'Kuruvita','Imbulpe','Ayagama','Nivitigala','Kolonna','Weligepola',
+    'Kalawana','Rakwana','Opanayake','Godakawela','Kiriella','Tunkama'
+  ],
+  'Kegalle': [
+    'Kegalle','Mawanella','Rambukkana','Warakapola','Galigamuwa','Deraniyagala',
+    'Ruwanwella','Bulathkohupitiya','Aranayake','Yatiyantota','Dehiowita',
+    'Kitulgala','Morontota','Imbulpe (Kegalle)','Pitigala (Kegalle)'
+  ]
+};
+
+const districtList = Object.keys(sriLankaAreas);
+
+// ── Populate all district selects ──
+function initDistrictSelects() {
+  const ids = ['r_district','p_district','filterDistrict'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isFilter = id === 'filterDistrict';
+    const firstOption = isFilter ? '📍 All Districts' : 'Select district';
+    el.innerHTML = `<option value="">${firstOption}</option>` +
+      districtList.map(d => `<option value="${d}">${d}</option>`).join('');
+  });
+}
+
+function populateArea(districtId, areaId) {
+  const district = document.getElementById(districtId).value;
+  const areaEl = document.getElementById(areaId);
+  if (!district || !sriLankaAreas[district]) {
+    areaEl.innerHTML = '<option value="">Select district first</option>';
+    return;
+  }
+  areaEl.innerHTML = '<option value="">Select your area</option>' +
+    sriLankaAreas[district].map(a => `<option value="${a}">${a}</option>`).join('');
+}
+
+initDistrictSelects();
+
+// ── Sample jobs data ──
+const sampleJobs = [];
+
+function jobCard(j, idx) {
+  return `<div class="job-card" data-district="${j.district}" data-cat="${j.cat}">
+    <div class="job-card-top">
+      <div class="shop-icon">${j.icon}</div>
+      ${j.urgent ? '<span class="day-badge">🔴 TODAY ONLY</span>' : '<span class="day-badge" style="background:#F0FDF4;color:#16A34A">📅 TODAY</span>'}
+    </div>
+    <div class="job-title">${j.title}</div>
+    <div class="job-shop">${j.shop}</div>
+    <div class="job-meta">
+      <div class="jm"><div class="jm-icon">📍</div>${j.district} — ${j.town}</div>
+      <div class="jm"><div class="jm-icon">🕐</div>${j.hours}</div>
+      <div class="jm"><div class="jm-icon">💼</div>${j.cat}</div>
+    </div>
+    <div class="job-card-footer">
+      <div class="job-pay">${j.pay} <span>/ day</span></div>
+      <button class="apply-btn ${j.urgent ? 'apply-btn-o' : ''}" onclick="applyJob('${j.title}','${j.shop}')">Apply Now</button>
+    </div>
+  </div>`;
+}
+
+const emptyHome = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px">
+  <div style="font-size:48px;margin-bottom:16px">📋</div>
+  <div style="font-size:18px;font-weight:700;margin-bottom:8px;color:var(--navy)">No jobs posted yet today</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:24px">Be the first to post a one-day vacancy or check back soon.</div>
+  <button class="btn-orange" onclick="show('post')">🏪 Post a Job Now</button>
+</div>`;
+
+const emptyAll = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px">
+  <div style="font-size:48px;margin-bottom:16px">📭</div>
+  <div style="font-size:18px;font-weight:700;margin-bottom:8px;color:var(--navy)">No job vacancies posted today</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:24px">Shop owners — post a same-day vacancy and find a worker in minutes.</div>
+  <button class="btn-orange" onclick="show('post')">🏪 Post a Job Vacancy</button>
+</div>`;
+
+// Render home preview
+document.getElementById('homeJobsGrid').innerHTML = sampleJobs.length ? sampleJobs.slice(0,3).map(jobCard).join('') : emptyHome;
+// Render all jobs
+document.getElementById('allJobsGrid').innerHTML = sampleJobs.length ? sampleJobs.map(jobCard).join('') : emptyAll;
+
+function filterJobs() {
+  const dist = document.getElementById('filterDistrict').value;
+  const cat = document.getElementById('filterCat').value;
+  const filtered = sampleJobs.filter(j =>
+    (!dist || j.district === dist) && (!cat || j.cat === cat)
+  );
+  document.getElementById('allJobsGrid').innerHTML = filtered.length
+    ? filtered.map(jobCard).join('')
+    : emptyAll;
+}
+
+function applyJob(title, shop) {
+  alert(`✅ Application sent!\n\nYou applied for "${title}" at ${shop}.\n\nThe shop owner will contact you shortly on your registered phone number.`);
+}
+
+// ── Licence selection ──
+let selectedLic = 'none';
+function setLic(type) {
+  selectedLic = type;
+  document.querySelectorAll('.toggle-row').forEach(r => r.classList.remove('on'));
+  document.querySelectorAll('.toggle-box').forEach(b => b.textContent = '');
+  const els = document.querySelectorAll('.toggle-row');
+  const map = { none: 0, motor: 1, car: 2, heavy: 3 };
+  els[map[type]].classList.add('on');
+  els[map[type]].querySelector('.toggle-box').textContent = '✓';
+}
+setLic('none');
+
+// ── Work category toggle ──
+function toggleCat(el) {
+  el.classList.toggle('on');
+  el.querySelector('.work-cat-check').textContent = el.classList.contains('on') ? '✓' : '';
+}
+
+// ── Experience toggle ──
+function setExp(el) {
+  document.querySelectorAll('.exp-tag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── Day toggle ──
+function toggleDay(el) { el.classList.toggle('on'); }
+
+// ── Registration flow ──
+function goReg2() {
+  const name = document.getElementById('r_name').value.trim();
+  const age = document.getElementById('r_age').value;
+  const nic = document.getElementById('r_nic').value.trim();
+  const phone = document.getElementById('r_phone').value.trim();
+  const district = document.getElementById('r_district').value;
+  const area = document.getElementById('r_area').value;
+  if (!name || !age || !nic || !phone || !district || !area) {
+    alert('Please fill in all required fields (Name, Age, NIC, Phone, District, Postal Area).');
+    return;
+  }
+  show('reg2');
+}
+
+function goReg3() {
+  const cats = [...document.querySelectorAll('.work-cat.on')].map(c => c.dataset.cat);
+  if (cats.length === 0) {
+    alert('Please select at least one type of work you can do.');
+    return;
+  }
+  // Build profile summary
+  const name = document.getElementById('r_name').value;
+  const age = document.getElementById('r_age').value;
+  const district = document.getElementById('r_district').value;
+  const area = document.getElementById('r_area').value || '—';
+  const licLabels = { none:'No Licence', motor:'Motorbike (A)', car:'Car (B)', heavy:'Heavy Vehicle (C/D)' };
+  const expEl = document.querySelector('.exp-tag.on');
+  const exp = expEl ? expEl.textContent : 'Not specified';
+
+  document.getElementById('profileSummary').innerHTML = `
+    <div class="ps-row"><span class="ps-label">Name</span><span class="ps-value">${name}</span></div>
+    <div class="ps-row"><span class="ps-label">Age</span><span class="ps-value">${age} years</span></div>
+    <div class="ps-row"><span class="ps-label">Location</span><span class="ps-value">${district}${area !== '—' ? ' — ' + area : ''}</span></div>
+    <div class="ps-row"><span class="ps-label">Licence</span><span class="ps-value">${licLabels[selectedLic]}</span></div>
+    <div class="ps-row"><span class="ps-label">Experience</span><span class="ps-value">${exp}</span></div>
+    <div class="ps-row"><span class="ps-label">Skills</span><span class="ps-value">${cats.join(', ')}</span></div>
+  `;
+  show('reg3');
+}
+
+// ── Post job ──
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now = new Date();
+document.getElementById('todayDateDisplay').textContent =
+  `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+function submitJob() {
+  const shop = document.getElementById('p_shop').value.trim();
+  const owner = document.getElementById('p_owner').value.trim();
+  const phone = document.getElementById('p_phone').value.trim();
+  const district = document.getElementById('p_district').value;
+  const area = document.getElementById('p_area').value;
+  const cat = document.getElementById('p_cat').value;
+  const hours = document.getElementById('p_hours').value.trim();
+  const pay = document.getElementById('p_pay').value;
+  if (!shop || !owner || !phone || !district || !area || !cat || !hours || !pay) {
+    alert('Please fill in all required fields before posting.');
+    return;
+  }
+  document.getElementById('ps_shop').textContent = shop;
+  document.getElementById('ps_cat').textContent = cat;
+  document.getElementById('ps_hours').textContent = hours;
+  document.getElementById('ps_pay').textContent = `Rs ${parseInt(pay).toLocaleString()}`;
+  document.getElementById('ps_district').textContent = district;
+  document.getElementById('ps_location').textContent = `${area}, ${district}`;
+  show('postSuccess');
+}
+</script>
+</body>
+</html>
